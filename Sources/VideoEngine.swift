@@ -364,6 +364,28 @@ final class VideoEngine: ObservableObject {
         statusMessage = "អនុវត្ត [\(item.badge)] \(item.name) (1,000+ Tools Ready)"
     }
 
+
+    func moveSelectedClipLeft() {
+        guard let idx = clips.firstIndex(where: { $0.id == selectedClipID }), idx > 0 else { return }
+        clips.swapAt(idx, idx - 1)
+        statusMessage = "បានរុញ Clip ទៅឆ្វេង"
+    }
+
+    func moveSelectedClipRight() {
+        guard let idx = clips.firstIndex(where: { $0.id == selectedClipID }), idx < clips.count - 1 else { return }
+        clips.swapAt(idx, idx + 1)
+        statusMessage = "បានរុញ Clip ទៅស្តាំ"
+    }
+
+    func updateSelectedClipVolume(_ vol: Double) {
+        guard let idx = clips.firstIndex(where: { $0.id == selectedClipID }) else { return }
+        let clamped = max(0.0, min(1.0, vol))
+        clips[idx].volume = clamped
+        clips[idx].isMuted = (clamped == 0.0)
+        player.volume = clips[idx].isMuted ? 0 : Float(clamped)
+        statusMessage = "កម្រិតសំឡេង Clip: \(Int(clamped * 100))%"
+    }
+
     private func presentAlert(title: String, message: String) {
         alertTitle = title
         alertMessage = message
