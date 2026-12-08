@@ -1,0 +1,44 @@
+name: Build CamCut IPA (XcodeGen)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build Unsigned App
+        run: |
+          xcodebuild clean build \
+            -project CamCut.xcodeproj \
+            -scheme CamCut \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/CamCut.app Payload/
+          zip -r CamCut-Free.ipa Payload/
+
+      - name: Upload CamCut IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: CamCut-IPA
+          path: CamCut-Free.ipa
