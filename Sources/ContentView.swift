@@ -484,4 +484,4 @@ struct PickedVideoTransferable: Transferable {
             return Self(url: dest)
         }
     }
-}\n
+}
