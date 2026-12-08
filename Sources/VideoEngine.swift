@@ -339,6 +339,31 @@ final class VideoEngine: ObservableObject {
         }
     }
 
+
+    func applyStudioFeature(_ item: StudioFeatureItem) {
+        if item.category == .filters || item.category == .transitions || item.category == .effects {
+            selectedFilter = item.filterPreset
+        }
+        if item.category == .speed {
+            updateSelectedClipSpeed(item.speedValue)
+        }
+        if item.category == .adjust || item.category == .filters {
+            colorGrade.brightness = max(-0.4, min(0.4, colorGrade.brightness + item.brightnessDelta))
+            colorGrade.contrast = max(0.6, min(1.4, item.contrastDelta))
+            colorGrade.saturation = max(0.5, min(1.5, item.saturationDelta))
+        }
+        if let symbol = item.stickerSymbol {
+            addStickerOverlay(symbol)
+        }
+        if let caption = item.captionTemplate {
+            addTextOverlay(text: caption, colorHex: 0x00F5D4)
+        }
+        if item.category == .exportTools {
+            splitSelectedClip()
+        }
+        statusMessage = "អនុវត្ត [\(item.badge)] \(item.name) (1,000+ Tools Ready)"
+    }
+
     private func presentAlert(title: String, message: String) {
         alertTitle = title
         alertMessage = message
