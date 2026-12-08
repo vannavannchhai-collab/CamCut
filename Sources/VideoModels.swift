@@ -55,9 +55,9 @@ enum VideoFilterPreset: String, CaseIterable, Identifiable {
 }
 
 struct ColorGradeSettings: Equatable {
-    var brightness: Double = 0.0    // -0.5 ... 0.5
-    var contrast: Double = 1.0      // 0.5 ... 1.5
-    var saturation: Double = 1.0    // 0.0 ... 2.0
+    var brightness: Double = 0.0
+    var contrast: Double = 1.0
+    var saturation: Double = 1.0
 
     mutating func reset() {
         brightness = 0.0
@@ -143,4 +143,4 @@ enum EditorToolTab: String, CaseIterable, Identifiable {
         case .ratio: return "aspectratio"
         }
     }
-}\n
+}
