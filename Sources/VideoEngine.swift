@@ -149,7 +149,7 @@ final class VideoEngine: ObservableObject {
         firstHalf.trimEnd = mid
         firstHalf.title = "\(clip.title) (1)"
 
-        var secondHalf = VideoClipItem(
+        let secondHalf = VideoClipItem(
             title: "\(clip.title) (2)",
             assetURL: clip.assetURL,
             duration: clip.duration,
@@ -344,4 +344,4 @@ final class VideoEngine: ObservableObject {
         alertMessage = message
         showAlert = true
     }
-}\n
+}
