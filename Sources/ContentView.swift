@@ -321,6 +321,9 @@ struct ContentView: View {
                         actionChip(title: "End -0.5s", icon: "forward.end") { engine.trimSelectedClipEnd(delta: -0.5) }
                         actionChip(title: "Speed 1.5x", icon: "gauge.with.dots.needle.67percent") { engine.updateSelectedClipSpeed(1.5) }
                         actionChip(title: "Speed 1.0x", icon: "speedometer") { engine.updateSelectedClipSpeed(1.0) }
+                        actionChip(title: "Speed 2.0x", icon: "hare.fill") { engine.updateSelectedClipSpeed(2.0) }
+                        actionChip(title: "Move <", icon: "chevron.left.circle") { engine.moveSelectedClipLeft() }
+                        actionChip(title: "Move >", icon: "chevron.right.circle") { engine.moveSelectedClipRight() }
                         actionChip(title: "Duplicate", icon: "plus.square.on.square") { engine.duplicateSelectedClip() }
                         actionChip(title: "Delete", icon: "trash", tint: .red) { engine.deleteSelectedClip() }
                     }
