@@ -8,6 +8,9 @@ struct ContentView: View {
     @State private var selectedPhotoItem: PhotosPickerItem?
     @State private var newTextInput: String = ""
     @State private var selectedTextColorHex: UInt = 0xFFFFFF
+    @State private var selectedCategory: StudioFeatureCategory = .all
+    @State private var featureSearchText: String = ""
+    @State private var showFeatureHubSheet: Bool = false
 
     private let stickerChoices = ["🔥", "✨", "🎬", "❤️", "🚀", "💎", "🎵", "⚡", "👑", "🌟"]
     private let textColorChoices: [(String, UInt)] = [
@@ -45,6 +48,88 @@ struct ContentView: View {
                 }
             }
         }
+
+        .sheet(isPresented: $showFeatureHubSheet) {
+            NavigationStack {
+                VStack(spacing: 10) {
+                    TextField("ស្វែងរកមុខងារក្នុងចំណោម \(StudioCatalog.allItems.count)+ មុខងារ...", text: $featureSearchText)
+                        .font(.caption)
+                        .padding(10)
+                        .background(Color.white.opacity(0.1))
+                        .foregroundStyle(.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .padding(.horizontal, 12)
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(StudioFeatureCategory.allCases) { cat in
+                                Button {
+                                    selectedCategory = cat
+                                } label: {
+                                    Text(cat.rawValue)
+                                        .font(.caption2.bold())
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 6)
+                                        .background(selectedCategory == cat ? Color.cyan : Color.white.opacity(0.08))
+                                        .foregroundStyle(selectedCategory == cat ? .black : .white)
+                                        .clipShape(Capsule())
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 12)
+                    }
+
+                    let filtered: [StudioFeatureItem] = {
+                        let byCat = selectedCategory == .all
+                            ? StudioCatalog.allItems
+                            : StudioCatalog.allItems.filter { $0.category == selectedCategory }
+                        if featureSearchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            return byCat
+                        }
+                        return byCat.filter { $0.name.localizedCaseInsensitiveContains(featureSearchText) }
+                    }()
+
+                    List(filtered) { item in
+                        Button {
+                            engine.applyStudioFeature(item)
+                            showFeatureHubSheet = false
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(item.name)
+                                        .font(.caption.bold())
+                                        .foregroundStyle(.white)
+                                    Text(item.category.rawValue)
+                                        .font(.system(size: 10))
+                                        .foregroundStyle(.gray)
+                                }
+                                Spacer()
+                                Text(item.badge)
+                                    .font(.caption2.bold())
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .background(Color.cyan.opacity(0.2))
+                                    .foregroundStyle(.cyan)
+                                    .clipShape(Capsule())
+                            }
+                        }
+                        .listRowBackground(Color.white.opacity(0.04))
+                    }
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                }
+                .background(Color(red: 0.06, green: 0.07, blue: 0.11).ignoresSafeArea())
+                .navigationTitle("CamCut 1,000+ Studio Tools")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("បិទ") { showFeatureHubSheet = false }
+                    }
+                }
+            }
+            .preferredColorScheme(.dark)
+        }
+
         .alert(engine.alertTitle, isPresented: $engine.showAlert) {
             Button("យល់ព្រម", role: .cancel) {}
         } message: {
@@ -79,6 +164,23 @@ struct ContentView: View {
                     .background(Color.white.opacity(0.12))
                     .foregroundStyle(.white)
                     .clipShape(Capsule())
+            }
+
+
+            Button {
+                showFeatureHubSheet = true
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "square.grid.3x3.fill")
+                    Text("1000+")
+                }
+                .font(.caption.bold())
+                .lineLimit(1)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 6)
+                .background(Color.purple.opacity(0.28))
+                .foregroundStyle(.white)
+                .clipShape(Capsule())
             }
 
             Button {
