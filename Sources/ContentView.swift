@@ -37,7 +37,7 @@ struct ContentView: View {
             }
         }
         .preferredColorScheme(.dark)
-        .onChange(of: selectedPhotoItem) { _, newItem in
+        .onChange(of: selectedPhotoItem) { newItem in
             guard let item = newItem else { return }
             Task {
                 if let movie = try? await item.loadTransferable(type: PickedVideoTransferable.self) {
