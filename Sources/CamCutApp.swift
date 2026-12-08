@@ -7,4 +7,4 @@ struct CamCutApp: App {
             ContentView()
         }
     }
-}\n
+}
