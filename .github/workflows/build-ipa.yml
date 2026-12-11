@@ -1,17 +1,23 @@
-name: Build CamCut IPA (XcodeGen)
+name: Build Unsigned IPA (CamCut Free)
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
   build-ipa:
-    runs-on: macos-latest
+    name: Build iOS Unsigned IPA
+    runs-on: macos-15
 
     steps:
-      - name: Checkout Code
+      - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer || true
+          xcodebuild -version
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -19,26 +25,28 @@ jobs:
       - name: Generate Xcode Project
         run: xcodegen generate
 
-      - name: Build Unsigned App
+      - name: Build Archive (Unsigned)
         run: |
-          xcodebuild clean build \
-            -project CamCut.xcodeproj \
+          xcodebuild -project CamCut.xcodeproj \
             -scheme CamCut \
             -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath build \
+            -archivePath build/CamCut.xcarchive \
+            archive \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
 
-      - name: Package IPA
+      - name: Package Unsigned IPA
         run: |
           mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/CamCut.app Payload/
-          zip -r CamCut-Free.ipa Payload/
+          cp -r build/CamCut.xcarchive/Products/Applications/CamCut.app Payload/
+          zip -r CamCut-Free-unsigned.ipa Payload/
+          ls -lh CamCut-Free-unsigned.ipa
 
-      - name: Upload CamCut IPA
+      - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CamCut-IPA
-          path: CamCut-Free.ipa
+          name: CamCut-Free-unsigned-ipa
+          path: CamCut-Free-unsigned.ipa
+          retention-days: 30
